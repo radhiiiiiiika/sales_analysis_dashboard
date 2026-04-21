@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Superstore Sales Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --g-deep: #022417;
+      --g-forest: #036a41;
+      --g-vivid: #75db67;
+      --g-mint: #e1ffdd;
+      --g-mid: #1a4d35;
+      --g-card: #0d3324;
+      --text-main: #e1ffdd;
+      --text-muted: #a3cfb8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--g-deep);
+      font-family: 'Syne', sans-serif;
+      color: var(--text-main);
+    }
+    .dash { min-height: 100vh; padding: 0 0 3rem; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #036a41 0%, #022417 60%);
+      padding: 2.5rem 2rem 2rem;
+      border-bottom: 1px solid #75db6730;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: #75db6715;
+      border: 1px solid #75db6725;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: 40%;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: #75db6710;
+      border: 1px solid #75db6720;
+    }
+    .header-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--g-vivid);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .header-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem;
+      line-height: 1.1;
+      color: var(--g-mint);
+      margin-bottom: 0.4rem;
+    }
+    .header-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #75db6720;
+      border: 1px solid #75db6740;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--g-vivid);
+      margin-top: 1rem;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--g-vivid);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* SECTIONS */
+    .section { padding: 2rem 2rem 0; }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--g-vivid);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #75db6720;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--g-card);
+      border: 1px solid #75db6725;
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .kpi-card:hover { border-color: #75db6755; }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--g-vivid), transparent);
+    }
+    .kpi-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      color: var(--g-mint);
+      line-height: 1;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .kpi-change {
+      font-size: 11px;
+      color: var(--g-vivid);
+      margin-top: 6px;
+    }
+
+    /* CHARTS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .chart-card {
+      background: var(--g-card);
+      border: 1px solid #75db6725;
+      border-radius: 12px;
+      padding: 1.2rem;
+      transition: border-color 0.2s;
+    }
+    .chart-card:hover { border-color: #75db6740; }
+    .chart-card.wide { grid-column: 1 / -1; }
+    .chart-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    /* INSIGHTS */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .insight-card {
+      background: var(--g-card);
+      border: 1px solid #75db6720;
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: border-color 0.2s;
+    }
+    .insight-card:hover { border-color: #75db6745; }
+    .insight-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: #75db6745;
+      line-height: 1;
+      flex-shrink: 0;
+      width: 28px;
+    }
+    .insight-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* FOOTER */
+    .footer {
+      margin: 2rem 2rem 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid #75db6720;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .footer-text {
+      font-size: 11px;
+      color: #75db6750;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 600px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-card.wide { grid-column: 1; }
+      .header-title { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="dash">
+
+  <div class="header">
+    <div class="header-eyebrow">Sample Superstore · Sales Intelligence</div>
+    <div class="header-title">Sales Analytics<br><em>Dashboard</em></div>
+    <div class="header-subtitle">Retail performance across categories, regions &amp; time</div>
+    <div class="header-badge"><span class="dot"></span>Live Analysis</div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Key Performance Indicators</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value">$2.3M</div>
+        <div class="kpi-label">Total Sales</div>
+        <div class="kpi-change">▲ Across all regions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">$286K</div>
+        <div class="kpi-label">Total Profit</div>
+        <div class="kpi-change">▲ 12.4% margin</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">9,994</div>
+        <div class="kpi-label">Orders</div>
+        <div class="kpi-change">▲ After deduplication</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">3</div>
+        <div class="kpi-label">Categories</div>
+        <div class="kpi-change">Tech leads in sales</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">4</div>
+        <div class="kpi-label">Regions</div>
+        <div class="kpi-change">West leads revenue</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top: 1.5rem;">
+    <div class="section-label">Sales Breakdown</div>
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-title">Sales by Category</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#75db67"></span>Technology</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#036a41"></span>Furniture</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#a3cfb8"></span>Office Supplies</span>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="catChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Sales by Region</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#75db67"></span>West</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#3da86d"></span>East</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#1d6640"></span>Central</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#a3cfb8"></span>South</span>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="regionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <div class="chart-title">Monthly Sales Trend</div>
+        <div style="position:relative;height:200px;">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Top 5 Sub-Categories</div>
+        <div style="position:relative;height:220px;">
+          <canvas id="subCatChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Segment-wise Sales</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#75db67"></span>Consumer</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#036a41"></span>Corporate</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#a3cfb8"></span>Home Office</span>
+        </div>
+        <div style="position:relative;height:180px;">
+          <canvas id="segChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <div class="chart-title">Discount vs Profit — Impact Analysis</div>
+        <div style="position:relative;height:200px;">
+          <canvas id="discChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:1.5rem;">
+    <div class="section-label">Key Insights</div>
+    <div class="insights-grid">
+      <div class="insight-card"><div class="insight-num">1</div><div class="insight-text">Technology category contributes the highest sales among all categories.</div></div>
+      <div class="insight-card"><div class="insight-num">2</div><div class="insight-text">Sales show noticeable variation across months, indicating strong seasonal trends.</div></div>
+      <div class="insight-card"><div class="insight-num">3</div><div class="insight-text">Some regions generate high sales but also incur losses, impacting overall profitability.</div></div>
+      <div class="insight-card"><div class="insight-num">4</div><div class="insight-text">Higher sales do not always result in higher profit, as shown in scatter analysis.</div></div>
+      <div class="insight-card"><div class="insight-num">5</div><div class="insight-text">A few sub-categories dominate total revenue, contributing disproportionately to sales.</div></div>
+      <div class="insight-card"><div class="insight-num">6</div><div class="insight-text">Higher discounts tend to reduce profit, showing a clear negative impact on margins.</div></div>
+      <div class="insight-card"><div class="insight-num">7</div><div class="insight-text">Consumer segment contributes the most to overall sales compared to other segments.</div></div>
+      <div class="insight-card"><div class="insight-num">8</div><div class="insight-text">Year-over-year sales show growth patterns with some fluctuations over time.</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">SUPERSTORE SALES DASHBOARD · SAMPLE DATA</span>
+    <span class="footer-text">Built from main_analysis.py</span>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const VIVID = '#75db67', FOREST = '#036a41', MID = '#3da86d';
+  const MUTED = '#a3cfb8', DEEP = '#1d6640', MINT = '#e1ffdd';
+  const TICK = '#a3cfb860', GRID = '#75db6715', TEXT = '#a3cfb8';
+
+  Chart.defaults.font.family = "'Syne', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = TICK;
+
+  const tooltip = {
+    backgroundColor: '#0d3324',
+    borderColor: '#75db6740',
+    borderWidth: 1,
+    titleColor: MINT,
+    bodyColor: TEXT,
+    padding: 10,
+    cornerRadius: 8
+  };
+
+  const scaleBase = {
+    x: { grid: { color: GRID }, ticks: { color: TICK } },
+    y: { grid: { color: GRID }, ticks: { color: TICK } }
+  };
+
+  // Category bar
+  new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Furniture', 'Office Supplies', 'Technology'],
+      datasets: [{
+        data: [742000, 719000, 836000],
+        backgroundColor: [FOREST, MUTED, VIVID],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip },
+      scales: {
+        x: scaleBase.x,
+        y: { grid: { color: GRID }, ticks: { color: TICK, callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+      }
+    }
+  });
+
+  // Region doughnut
+  new Chart(document.getElementById('regionChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['West', 'East', 'Central', 'South'],
+      datasets: [{
+        data: [725000, 678000, 501000, 393000],
+        backgroundColor: [VIVID, MID, DEEP, MUTED],
+        borderColor: '#022417', borderWidth: 3, hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { display: false }, tooltip }
+    }
+  });
+
+  // Monthly trend
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets: [{
+        data: [94000,59000,205000,136000,155000,191000,150000,161000,307000,238000,352000,250000],
+        borderColor: VIVID, backgroundColor: '#75db6715', fill: true,
+        tension: 0.45, pointBackgroundColor: VIVID,
+        pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip },
+      scales: {
+        x: { grid: { color: GRID }, ticks: { color: TICK, autoSkip: false } },
+        y: { grid: { color: GRID }, ticks: { color: TICK, callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+      }
+    }
+  });
+
+  // Sub-category horizontal bar
+  new Chart(document.getElementById('subCatChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Phones', 'Chairs', 'Storage', 'Tables', 'Binders'],
+      datasets: [{
+        data: [330007, 328449, 223844, 206966, 203413],
+        backgroundColor: [VIVID, MID, FOREST, DEEP, MUTED],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip },
+      scales: {
+        x: { grid: { color: GRID }, ticks: { color: TICK, callback: v => '$' + (v/1000).toFixed(0) + 'K' } },
+        y: { grid: { color: 'transparent' }, ticks: { color: TICK } }
+      }
+    }
+  });
+
+  // Segment pie
+  new Chart(document.getElementById('segChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Consumer', 'Corporate', 'Home Office'],
+      datasets: [{
+        data: [1161401, 706146, 429653],
+        backgroundColor: [VIVID, FOREST, MUTED],
+        borderColor: '#022417', borderWidth: 3, hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip }
+    }
+  });
+
+  // Discount vs Profit scatter
+  new Chart(document.getElementById('discChart'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'Orders',
+        data: [
+          {x:0,y:90},{x:0,y:120},{x:0.1,y:60},{x:0.1,y:-20},{x:0.2,y:30},{x:0.2,y:-50},
+          {x:0.3,y:-80},{x:0.3,y:-110},{x:0.4,y:-150},{x:0.4,y:-200},{x:0.5,y:-280},{x:0.5,y:-320},
+          {x:0.6,y:-400},{x:0.7,y:-500},{x:0.8,y:-600},{x:0,y:200},{x:0.1,y:100},{x:0.2,y:-30},
+          {x:0.3,y:-60},{x:0.4,y:-100},{x:0.5,y:-180},{x:0.6,y:-300},{x:0.7,y:-420}
+        ],
+        backgroundColor: '#75db6760', borderColor: VIVID,
+        pointRadius: 5, pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip },
+      scales: {
+        x: { grid: { color: GRID }, ticks: { color: TICK, callback: v => (v*100).toFixed(0)+'%' },
+             title: { display: true, text: 'Discount', color: TEXT } },
+        y: { grid: { color: GRID }, ticks: { color: TICK, callback: v => '$'+v },
+             title: { display: true, text: 'Profit ($)', color: TEXT }, min: -650, max: 250 }
+      }
+    }
+  });
+</script>
+</body>
+</html>
